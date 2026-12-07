@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Warrior of the future 示意（不可玩）</title>
+  <meta name="description" content="Warrior of the future 静态示意：打开游戏、查看本周战力、挑战、阅读战报。页面中的数据均为示例，不是已上线可玩版本。">
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141822;
+      --panel-2: #1b2130;
+      --line: rgba(255,255,255,.09);
+      --text: #f4f6fa;
+      --muted: #9aa3b5;
+      --accent: #6ee0c8;
+      --accent-2: #89a8ff;
+      --win: #6ee0c8;
+      --warn: #f5c16c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 430px; margin: 0 auto; padding: 16px 16px 40px; }
+    .banner {
+      background: linear-gradient(180deg, rgba(245,193,108,.16), rgba(245,193,108,.05));
+      border: 1px solid rgba(245,193,108,.35);
+      color: #f8deaa;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .banner strong { display: block; color: #ffe7b3; font-size: 14px; margin-bottom: 2px; }
+    header { padding: 18px 2px 10px; }
+    .kicker { color: var(--accent); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font-size: 24px; margin: 4px 0 6px; letter-spacing: .01em; line-height: 1.25; }
+    .lead { color: var(--muted); font-size: 14px; margin: 0; }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 16px 0;
+      position: sticky;
+      top: 0;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      padding: 8px 0;
+      z-index: 2;
+    }
+    nav button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    nav button[aria-current="page"] {
+      background: #22302e;
+      border-color: rgba(110,224,200,.45);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .tiny { color: var(--muted); font-size: 12px; }
+    .stat { font-size: 32px; font-weight: 700; letter-spacing: -.03em; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(110,224,200,.3);
+      color: var(--accent);
+      background: rgba(110,224,200,.08);
+    }
+    .example { color: var(--warn); font-size: 11px; letter-spacing: .02em; }
+    .bars { display: grid; gap: 8px; margin-top: 12px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 13px; }
+    .track { height: 8px; background: #0e1219; border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; }
+    .player {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .player:first-child { border-top: 0; padding-top: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 14px;
+      display: grid; place-items: center;
+      font-weight: 700; color: #0b0d12;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+    }
+    .avatar.alt { background: linear-gradient(135deg, #89a8ff, #c7b3ff); }
+    .avatar.dim { background: linear-gradient(135deg, #4b5568, #6b7280); color: #fff; }
+    .player h3 { margin: 0; font-size: 15px; }
+    .cta {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      background: var(--accent);
+      color: #0b0d12;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .cta.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .report {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+    .footer { color: var(--muted); font-size: 12px; padding: 8px 2px 0; }
+    a { color: var(--accent-2); }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <strong>这是示意页面，不是已上线可玩版本。</strong>
+      下面的账号、数字、战报都是示例数据，用来展示打开、看战力、挑战、看战报这一圈流程。不能登录，也不能真正对战。
+    </div>
+
+    <header>
+      <div class="kicker">Social mini-games on X</div>
+      <h1>Warrior of the future</h1>
+      <p class="lead">给已有 Grok Bot 的 X 用户准备的社交小游戏。本周公开推文热度即战力，用 Grok 生成角色和战报。</p>
+    </header>
+
+    <nav aria-label="示意步骤">
+      <button type="button" data-screen="home" aria-current="page">打开</button>
+      <button type="button" data-screen="power" aria-current="false">战力</button>
+      <button type="button" data-screen="challenge" aria-current="false">挑战</button>
+      <button type="button" data-screen="report" aria-current="false">战报</button>
+    </nav>
+
+    <section id="home" class="screen active">
+      <div class="card">
+        <div class="row">
+          <h2>今日可玩</h2>
+          <span class="example">示例</span>
+        </div>
+        <div class="row">
+          <div>
+            <div class="tiny">已登录（示意）</div>
+            <div>@nova_notes</div>
+          </div>
+          <div class="tag">Grok Bot 用户</div>
+        </div>
+        <p class="muted" style="margin:12px 0 0;">打开就能看到自己本周热度和战力。一局大约 3 到 5 分钟。</p>
+        <div class="row" style="margin-top:16px;">
+          <div>
+            <div class="tiny">本周战力</div>
+            <div class="stat">1,840</div>
+          </div>
+          <div>
+            <div class="tiny">今日挑战</div>
+            <div class="stat" style="font-size:24px;">2 / 3</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>为什么会回来</h2>
+        <p class="muted" style="margin:0;">每日挑战次数有限；连续打开有小奖励；关注的人可被挑战；战力按本周公开热度计算，周初会重置或衰减。</p>
+      </div>
+    </section>
+
+    <section id="power" class="screen">
+      <div class="card">
+        <div class="row">
+          <h2>本周公开热度</h2>
+          <span class="example">示例数据</span>
+        </div>
+        <div class="stat">1,840</div>
+        <p class="muted">只按本周公开可计的推文与互动换算。公式对所有人公开、同一套。不读取私信和后台。</p>
+        <div class="bars">
+          <div>
+            <div class="bar-label"><span>公开推文</span><span>11</span></div>
+            <div class="track"><div class="fill" style="width:55%"></div></div>
+          </div>
+          <div>
+            <div class="bar-label"><span>获赞</span><span>86</span></div>
+            <div class="track"><div class="fill" style="width:72%"></div></div>
+          </div>
+          <div>
+            <div class="bar-label"><span>回复</span><span>24</span></div>
+            <div class="track"><div class="fill" style="width:40%"></div></div>
+          </div>
+          <div>
+            <div class="bar-label"><span>转发</span><span>9</span></div>
+            <div class="track"><div class="fill" style="width:22%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>这周强在哪里</h2>
+        <p class="muted" style="margin:0 0 8px;">强项：回复质量高，互动真实。弱项：本周发帖偏少。要保持战力，需要本周继续在 X 上发值得看的帖，并获得真实互动。</p>
+        <p class="tiny">不鼓励刷量或买假互动；如被确认，相应战力不予计入。</p>
+      </div>
+    </section>
+
+    <section id="challenge" class="screen">
+      <div class="card">
+        <div class="row">
+          <h2>选择对手</h2>
+          <span class="example">示例</span>
+        </div>
+        <p class="muted">优先挑战已关注、也在玩的人；没有则匹配水平接近的玩家。一场只消耗当日挑战次数，不下注，也不从对方账户划走任何资产。</p>
+        <div class="player">
+          <div class="avatar">P</div>
+          <div style="flex:1;">
+            <h3>@pixel_river</h3>
+            <div class="tiny">已关注 · 也在玩 · 战力 1,720</div>
+          </div>
+        </div>
+        <div class="player">
+          <div class="avatar alt">Q</div>
+          <div style="flex:1;">
+            <h3>@quiet_orbit</h3>
+            <div class="tiny">水平接近匹配 · 战力 1,910</div>
+          </div>
+        </div>
+        <button class="cta" type="button" data-demo="report">挑战 @pixel_river（示例）</button>
+        <p class="tiny" style="margin:8px 0 0;">点击后进入预先写好的示例战报，不是实时对战。</p>
+      </div>
+    </section>
+
+    <section id="report" class="screen">
+      <div class="card">
+        <div class="row">
+          <h2>本局战报</h2>
+          <span class="example">示例，非真实对战</span>
+        </div>
+        <div class="row" style="margin: 8px 0 14px;">
+          <div>
+            <div class="tiny">胜者</div>
+            <div>@nova_notes</div>
+          </div>
+          <div>
+            <div class="tiny">游戏内积分</div>
+            <div>+40</div>
+          </div>
+        </div>
+        <div class="player">
+          <div class="avatar">N</div>
+          <div>
+            <h3>@nova_notes 1,840</h3>
+            <div class="tiny">性格（Grok 根据本周公开数据撰写，示例）：稳、回复认真，不靠声量取胜。</div>
+          </div>
+        </div>
+        <div class="player">
+          <div class="avatar dim">P</div>
+          <div>
+            <h3>@pixel_river 1,720</h3>
+            <div class="tiny">临场状态（示例）：这周发得勤，但互动波动较大。</div>
+          </div>
+        </div>
+        <div class="report">
+          「他没有用更响的声音赢，而是用这一周还在被认真回复的帖把局面稳住。」
+        </div>
+        <p class="tiny" style="margin:10px 0 0;">解说由 Grok 根据该账号本周公开数据撰写。积分可用来解锁外观、称号和本周徽章，不可提现、不可交易、不可兑换现金或加密货币。</p>
+        <button class="cta secondary" type="button" id="copy-report">复制示例战报文案</button>
+        <p class="tiny">发不发到 X，由你自己决定。项目不代发，也不强制转发。</p>
+      </div>
+    </section>
+
+    <p class="footer">Warrior of the future 项目说明见 <a href="https://github.com/jcwxasd-byte/bot-man">github.com/jcwxasd-byte/bot-man</a>。本页只用于展示产品形态。</p>
+  </div>
+  <script>
+    const screens = document.querySelectorAll(".screen");
+    const buttons = document.querySelectorAll("nav button");
+    function show(id) {
+      screens.forEach((s) => s.classList.toggle("active", s.id === id));
+      buttons.forEach((b) => b.setAttribute("aria-current", b.dataset.screen === id ? "page" : "false"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.screen)));
+    document.querySelector("[data-demo='report']").addEventListener("click", () => show("report"));
+    document.getElementById("copy-report").addEventListener("click", async (e) => {
+      const text = "【示例战报 / 不可当作真实对战】@nova_notes 1,840 胜 @pixel_river 1,720。他没有用更响的声音赢，而是用这一周还在被认真回复的帖把局面稳住。来自 Warrior of the future 示意页。";
+      try {
+        await navigator.clipboard.writeText(text);
+        e.target.textContent = "已复制示例文案";
+      } catch (err) {
+        e.target.textContent = "复制失败，请手动选中文案";
+      }
+    });
+  </script>
+</body>
+</html>
